@@ -159,8 +159,11 @@ function handleGuess(val, isEnter) {
         scoreCounter.textContent = guessedCount;
         
         const slot = document.getElementById(`slot-${i}`);
+        const rect = slot.getBoundingClientRect();
+        const targetTop = window.scrollY + rect.top - (window.innerHeight / 2) + (rect.height / 2);
+        
         setTimeout(() => {
-          slot.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          window.scrollTo({ top: targetTop, behavior: 'smooth' });
         }, 50);
         
         if (!overstimMode) showToast(`you got #${artist.rank}!`);
@@ -457,9 +460,9 @@ function spawnParticles(element) {
 }
 
 function triggerShake() {
-  gameScreen.classList.remove('shake');
-  void gameScreen.offsetWidth;
-  gameScreen.classList.add('shake');
+  screenGame.classList.remove('shake');
+  void screenGame.offsetWidth;
+  screenGame.classList.add('shake');
 }
 
 function endGame(won = false) {
