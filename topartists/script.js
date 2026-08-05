@@ -15,6 +15,7 @@ const scoreTotal = document.getElementById('score-total');
 const guessInput = document.getElementById('guess-input');
 const board = document.getElementById('board');
 const btnGiveUp = document.getElementById('btn-giveup');
+const timerEl = document.getElementById('timer');
 const bonusSection = document.getElementById('bonus-section');
 const bonusList = document.getElementById('bonus-list');
 const endSection = document.getElementById('end-section');
@@ -34,6 +35,17 @@ let topAlbumsCache = [];
 let guessedCount = 0;
 let gameOver = false;
 let toastTimeout;
+
+// Timer
+let startTime;
+let timerInterval;
+let elapsedTime = 0;
+
+function formatTime(seconds) {
+  const m = Math.floor(seconds / 60);
+  const s = (seconds % 60).toString().padStart(2, '0');
+  return `${m}:${s}`;
+}
 
 // Helpers
 function getApiUrl(params) {
@@ -145,10 +157,15 @@ function handleGuess(val, isEnter) {
         foundMatch = true;
         guessedCount++;
         scoreCounter.textContent = guessedCount;
+        
+        const slot = document.getElementById(`slot-${i}`);
+        setTimeout(() => {
+          slot.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 50);
+        
         if (!overstimMode) showToast(`you got #${artist.rank}!`);
         
         if (overstimMode) {
-          const slot = document.getElementById(`slot-${i}`);
           const anim = slot.animate([
             { transform: 'scale(5) translateZ(200px)', opacity: 0, offset: 0, easing: 'cubic-bezier(0.5, 0, 1, 1)' },
             { transform: 'scale(0.8) translateZ(0)', opacity: 1, offset: 0.7, easing: 'ease-out' },
@@ -267,6 +284,19 @@ function buildBoard() {
     // empty state
     let html = `<span class="slot-rank">#${i + 1}</span>`;
     html += `<span class="slot-name">????????</span>`;
+
+    // Add hint hover card
+    html += `<div class="hover-card">
+      <div class="hover-card-title">need a hint?</div>
+      <div class="hover-card-content">
+        click this box to reveal:<br>
+        <ol>
+          <li>top tags</li>
+          <li>underscores</li>
+          <li>initials</li>
+        </ol>
+      </div>
+    </div>`;
     
     if (showScrobbles) {
       html += `<div class="slot-stats">${topArtists[i].playcount.toLocaleString()} scrobbles</div>`;
@@ -337,6 +367,14 @@ function buildBoard() {
 
     board.appendChild(slot);
   }
+  
+  // Start timer
+  startTime = Date.now();
+  timerEl.style.display = 'block';
+  timerInterval = setInterval(() => {
+    elapsedTime = Math.floor((Date.now() - startTime) / 1000);
+    timerEl.textContent = formatTime(elapsedTime);
+  }, 1000);
 }
 
 function fillSlot(index) {
@@ -419,9 +457,9 @@ function spawnParticles(element) {
 }
 
 function triggerShake() {
-  document.body.classList.remove('shake');
-  void document.body.offsetWidth;
-  document.body.classList.add('shake');
+  gameScreen.classList.remove('shake');
+  void gameScreen.offsetWidth;
+  gameScreen.classList.add('shake');
 }
 
 function endGame(won = false) {
@@ -430,8 +468,10 @@ function endGame(won = false) {
   btnGiveUp.disabled = true;
   endSection.style.display = 'block';
   
+  clearInterval(timerInterval);
+  
   if (won) {
-    endSection.querySelector('h2').textContent = 'you win!';
+    endSection.querySelector('h2').textContent = `you win! (time: ${formatTime(elapsedTime)})`;
   } else {
     endSection.querySelector('h2').textContent = 'game over!';
   }

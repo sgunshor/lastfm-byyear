@@ -149,7 +149,7 @@
       z-index: 1000;
       box-shadow: 0 8px 16px rgba(0,0,0,0.5);
     }
-    .slot.filled:hover .hover-card, .bonus-item:hover .hover-card { display: block; cursor: default; }
+    .slot.filled:hover .hover-card, .bonus-item:hover .hover-card, .slot:not(.filled):hover .hover-card { display: block; cursor: default; }
     
     /* Default arrow pointing down (popup is above) */
     .hover-card::after {
@@ -209,7 +209,7 @@
     .home-link { position: absolute; top: 20px; left: 20px; font-size: 14px; }
     /* Overstim Mode Styles */
     body.overstim { overflow-x: hidden; }
-    body.overstim.shake { animation: screenShake 0.15s cubic-bezier(0.36, 0.07, 0.19, 0.97) both; }
+    #game-screen.shake { animation: screenShake 0.15s cubic-bezier(0.36, 0.07, 0.19, 0.97); }
     
     @keyframes screenShake {
       0%, 100% { transform: translate3d(0, 0, 0); }
@@ -370,7 +370,9 @@
   </div>
 
   <!-- TOAST NOTIFICATION -->
-  <div id="toast" style="position: fixed; bottom: 20px; right: 20px; background: var(--correct); color: #000; padding: 12px 24px; border-radius: 8px; font-weight: bold; transform: translateY(100px); opacity: 0; transition: all 0.3s ease; z-index: 2000;"></div>
+  <div id="toast" style="position: fixed; bottom: 60px; right: 20px; background: var(--correct); color: #000; padding: 12px 24px; border-radius: 8px; font-weight: bold; transform: translateY(100px); opacity: 0; transition: all 0.3s ease; z-index: 2000;"></div>
+  
+  <div id="timer" style="position: fixed; bottom: 20px; right: 20px; background: #202124; border: 1px solid #5f6368; padding: 8px 16px; border-radius: 8px; font-weight: bold; z-index: 100; font-variant-numeric: tabular-nums; display: none;">0:00</div>
 
   <script src="script.js"></script>
 </body>
