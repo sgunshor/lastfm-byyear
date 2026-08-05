@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-VWQF2LTCY7"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-VWQF2LTCY7');
+  </script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/favicon_io/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon_io/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <title>guess your top artists</title>
+  <style>
+    :root {
+      --bg: #0b0d0f;
+      --muted: #9aa0a6;
+      --accent: #8ab4f8;
+      --correct: #81c995;
+    }
+    html, body { min-height: 100%; margin: 0; }
+    body {
+      background: var(--bg);
+      color: #fff;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, 'Helvetica Neue', Arial;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 20px;
+    }
+    .wrap {
+      width: 100%;
+      max-width: 800px;
+      text-align: center;
+    }
+    h1 { font-size: 48px; margin: 0 0 12px; font-weight: 700; letter-spacing: -2px; text-transform: lowercase; }
+    a { color: var(--accent); text-decoration: none; text-transform: lowercase; }
+    a:hover { text-decoration: underline; }
+    input[type="text"], select {
+      background: #202124;
+      border: 1px solid #5f6368;
+      color: #fff;
+      padding: 8px 12px;
+      font-size: 16px;
+      border-radius: 4px;
+      margin: 4px;
+      outline: none;
+    }
+    input[type="text"]:focus, select:focus { border-color: var(--accent); }
+    button {
+      background: var(--accent);
+      color: #000;
+      border: none;
+      padding: 8px 16px;
+      font-size: 16px;
+      font-weight: 600;
+      border-radius: 4px;
+      cursor: pointer;
+      margin: 4px;
+    }
+    button:hover { filter: brightness(1.1); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    
+    .screen { display: none; }
+    .screen.active { display: block; }
+    
+    .options-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      margin: 24px 0;
+      text-align: left;
+    }
+    .option-row { display: flex; align-items: center; gap: 8px; font-size: 15px; }
+    .warning { color: #f28b82; font-size: 13px; max-width: 300px; text-align: center; margin-top: -8px; display: none; }
+
+    #loading-text { margin-top: 20px; font-size: 16px; color: var(--muted); }
+    progress { width: 100%; max-width: 400px; margin-top: 10px; }
+
+    .game-header {
+      position: sticky;
+      top: 0;
+      background: var(--bg);
+      padding: 20px 0;
+      z-index: 100;
+      border-bottom: 1px solid #333;
+      margin-bottom: 24px;
+    }
+    #guess-input { font-size: 24px; padding: 12px; width: 80%; max-width: 400px; text-align: center; }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 12px;
+      text-align: left;
+    }
+    .slot {
+      background: #202124;
+      border: 1px solid #3c4043;
+      border-radius: 6px;
+      padding: 12px 16px;
+      position: relative;
+      overflow: visible;
+      transition: all 0.3s ease;
+      cursor: default;
+      text-decoration: none;
+      display: block;
+      color: inherit;
+    }
+    .slot:hover { text-decoration: none; }
+    .slot.filled {
+      background: rgba(129, 201, 149, 0.1);
+      border-color: var(--correct);
+      animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      cursor: pointer;
+    }
+    .slot.missed {
+      background: rgba(242, 139, 130, 0.1);
+      border-color: #f28b82;
+      color: var(--muted);
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.95); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    
+    .slot-rank { font-weight: 700; color: var(--muted); font-size: 14px; margin-right: 8px; }
+    .slot.filled .slot-rank { color: var(--correct); }
+    .slot.missed .slot-rank { color: #f28b82; }
+    .slot-name { font-size: 18px; font-weight: 600; }
+    .slot-stats { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    
+    .hover-card {
+      display: none;
+      position: absolute;
+      bottom: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: #303134;
+      border: 1px solid #5f6368;
+      border-radius: 8px;
+      padding: 16px;
+      width: 250px;
+      z-index: 1000;
+      box-shadow: 0 8px 16px rgba(0,0,0,0.5);
+    }
+    .slot.filled:hover .hover-card, .bonus-item:hover .hover-card { display: block; cursor: default; }
+    
+    /* Default arrow pointing down (popup is above) */
+    .hover-card::after {
+      content: '';
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      margin-left: -8px;
+      border-width: 8px;
+      border-style: solid;
+      border-color: #5f6368 transparent transparent transparent;
+    }
+
+    /* First two rows (approx 6 items) point up (popup is below) */
+    .slot:nth-child(-n+6) .hover-card {
+      top: calc(100% + 8px);
+      bottom: auto;
+    }
+    .slot:nth-child(-n+6) .hover-card::after {
+      bottom: 100%;
+      top: auto;
+      border-color: transparent transparent #5f6368 transparent;
+    }
+    .hover-card-title { font-size: 12px; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; letter-spacing: 1px; }
+    .hover-card-content { font-size: 14px; margin-bottom: 12px; font-weight: 500; }
+    .hover-card-content ol { margin: 0; padding-left: 20px; font-weight: 400; }
+    .hover-card-content li { margin-bottom: 2px; }
+
+    #bonus-section { margin-top: 48px; text-align: left; display: none; }
+    #bonus-list { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; }
+    .bonus-item { position: relative; background: #202124; padding: 6px 12px; border-radius: 16px; font-size: 14px; border: 1px solid var(--accent); color: var(--accent); text-decoration: none;}
+    .bonus-item:hover { background: rgba(138, 180, 248, 0.1); }
+    
+    #end-section { margin-top: 48px; text-align: left; display: none; background: #202124; padding: 24px; border-radius: 8px; border: 1px solid #5f6368; }
+    #end-section h2 { margin-top: 0; color: var(--correct); }
+    #end-list { padding-left: 20px; }
+    #end-list li { margin-bottom: 6px; }
+    
+    body.overstim #end-section {
+      background-image: linear-gradient(90deg, #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000);
+      background-size: 200% 100%;
+      animation: rainbowPan 2s linear infinite;
+      border: none;
+      padding: 25px; /* adjust for border */
+      position: relative;
+    }
+    body.overstim #end-section::before {
+      content: '';
+      position: absolute;
+      inset: 3px;
+      background-color: #202124;
+      border-radius: 6px;
+      z-index: 0;
+    }
+    body.overstim #end-section > * { position: relative; z-index: 2; }
+
+    .home-link { position: absolute; top: 20px; left: 20px; font-size: 14px; }
+    /* Overstim Mode Styles */
+    body.overstim { overflow-x: hidden; }
+    body.overstim.shake { animation: screenShake 0.15s cubic-bezier(0.36, 0.07, 0.19, 0.97) both; }
+    
+    @keyframes screenShake {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      25% { transform: translate3d(-15px, 8px, 0) rotate(-2deg); }
+      75% { transform: translate3d(15px, -8px, 0) rotate(2deg); }
+    }
+
+    body.overstim .slot {
+      transition: transform 0.1s ease-out, box-shadow 0.1s ease-out;
+      transform-style: preserve-3d;
+      background-image: linear-gradient(90deg, #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000);
+      background-size: 200% 100%;
+      animation: rainbowPan 2s linear infinite;
+      border: none;
+      padding: 13px 17px;
+    }
+    
+    body.overstim .slot > * { position: relative; z-index: 2; }
+    
+    /* Hide rainbow background until filled */
+    body.overstim .slot::before {
+      content: '';
+      position: absolute;
+      inset: 0px;
+      background-color: #202124;
+      border-radius: 4px;
+      z-index: 0;
+      transition: inset 0.2s;
+    }
+    
+    /* Reveal rainbow border when filled */
+    body.overstim .slot.filled::before {
+      inset: 3px;
+    }
+    
+    body.overstim .slot:hover {
+      box-shadow: 0 15px 30px rgba(0,0,0,0.8);
+      z-index: 9999;
+    }
+
+    body.overstim .hover-card {
+      position: absolute !important;
+      background-image: linear-gradient(90deg, #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000);
+      background-size: 200% 100%;
+      animation: rainbowPan 2s linear infinite, popupPulse 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) infinite alternate;
+      border: none;
+      padding: 19px;
+      z-index: 10000;
+    }
+    body.overstim .hover-card > * { position: relative; z-index: 2; }
+    body.overstim .hover-card::before {
+      content: '';
+      position: absolute;
+      inset: 3px;
+      background-color: #303134;
+      border-radius: 6px;
+      z-index: 0;
+    }
+
+    body.overstim .bonus-item:hover { animation: wobble 2s infinite linear; z-index: 9999; }
+
+    @keyframes rainbowPan {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+    
+    @keyframes popupPulse {
+      0% { transform: translateX(-50%) scale(1); }
+      100% { transform: translateX(-50%) scale(1.1) rotate(2deg); }
+    }
+
+    @keyframes wobble {
+      0%, 100% { transform: rotate(0deg) scale(1.1); }
+      25% { transform: rotate(-2deg) scale(1.1); }
+      75% { transform: rotate(2deg) scale(1.1); }
+    }
+
+    .particle {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      background: #81c995;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 500;
+      animation: particleFade 0.6s cubic-bezier(0.1, 1, 0.1, 1) forwards;
+    }
+
+    @keyframes particleFade {
+      0% { transform: translate(0, 0) scale(1); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <a href="/" class="home-link">← home</a>
+  
+  <div class="wrap">
+    <!-- SETUP SCREEN -->
+    <div id="screen-setup" class="screen active">
+      <h1>guess your top artists</h1>
+      <p style="color:var(--muted)">how well do you know your own listening habits?</p>
+      
+      <div class="options-group">
+        <input type="text" id="setup-username" placeholder="last.fm username" value="lokiimp" />
+        
+        <div class="option-row">
+          <label for="setup-size">board size:</label>
+          <select id="setup-size">
+            <option value="20">top 20</option>
+            <option value="50">top 50</option>
+            <option value="100" selected>top 100</option>
+          </select>
+        </div>
+        
+        <div class="option-row">
+          <input type="checkbox" id="setup-simple" />
+          <label for="setup-simple">simple graphics mode</label>
+        </div>
+        
+        <button id="btn-start" style="margin-top:16px">start game</button>
+      </div>
+    </div>
+
+    <!-- LOADING SCREEN -->
+    <div id="screen-loading" class="screen">
+      <h1>fetching data...</h1>
+      <progress id="loading-progress" value="0" max="100"></progress>
+      <div id="loading-text">getting top artists...</div>
+    </div>
+
+    <!-- GAME SCREEN -->
+    <div id="screen-game" class="screen">
+      <div class="game-header">
+        <div style="margin-bottom:8px; font-size:14px; color:var(--muted); display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            guessed: <strong id="score-counter">0</strong> / <span id="score-total">100</span>
+            <button id="btn-giveup" style="margin-left: 12px; font-size: 12px; padding: 4px 8px; background: #3c4043; color: #fff;">give up</button>
+          </div>
+          <div style="font-size: 12px;">stuck? click empty slots for hints!</div>
+        </div>
+        <input type="text" id="guess-input" placeholder="type artist name..." autocomplete="off" autocorrect="off" spellcheck="false" />
+      </div>
+      
+      <div id="board" class="board"></div>
+
+      <div id="bonus-section">
+        <h3 style="color:var(--muted)">bonus artists (top 250)</h3>
+        <div id="bonus-list"></div>
+      </div>
+
+      <div id="end-section">
+        <h2>game over!</h2>
+        <p>here are your top 10 songs by artists that didn't make your top list:</p>
+        <ol id="end-list"></ol>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" style="position: fixed; bottom: 20px; right: 20px; background: var(--correct); color: #000; padding: 12px 24px; border-radius: 8px; font-weight: bold; transform: translateY(100px); opacity: 0; transition: all 0.3s ease; z-index: 2000;"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>

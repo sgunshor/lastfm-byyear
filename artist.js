@@ -90,7 +90,7 @@ document.getElementById('lookup').addEventListener('click', async () => {
       processed += 1;
       progress.value = Math.round((processed / friendNames.length) * 100);
       progressText.textContent = `checked ${processed}/${friendNames.length} friends`;
-      await new Promise(r => setTimeout(r, 250));
+      await new Promise(r => setTimeout(r, 50));
     }
 
     if (scored.length === 0) {
