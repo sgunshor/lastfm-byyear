@@ -1,5 +1,4 @@
 // bracketEngine.js
-const LASTFM_API_KEY = 'f6a247234060014c604f9e1f8b85ff83'; // From your script
 
 export async function generateSeededBracket(usernamesArray, songsData) {
     // 1. Fetch data for all 64 songs
@@ -8,7 +7,7 @@ export async function generateSeededBracket(usernamesArray, songsData) {
         let globalListeners = 0;
 
         for (const user of usernamesArray) {
-            const url = `https://ws.audioscrobbler.com/2.0/?method=track.getInfo&api_key=${LASTFM_API_KEY}&artist=${encodeURIComponent(song.artist)}&track=${encodeURIComponent(song.title)}&username=${user.trim()}&format=json`;
+            const url = `https://last-fm-lokiimp.workers.dev/?method=track.getInfo&artist=${encodeURIComponent(song.artist)}&track=${encodeURIComponent(song.title)}&username=${user.trim()}&format=json`;
             const res = await fetch(url);
             const data = await res.json();
 

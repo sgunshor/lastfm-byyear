@@ -1,4 +1,3 @@
-const API_KEY = 'f6a247234060014c604f9e1f8b85ff83';
 
 // DOM Elements
 const screenSetup = document.getElementById('screen-setup');
@@ -49,7 +48,7 @@ function formatTime(seconds) {
 
 // Helpers
 function getApiUrl(params) {
-  let url = 'https://ws.audioscrobbler.com/2.0/?';
+  let url = 'https://last-fm-lokiimp.workers.dev/?';
   for (const [k, v] of Object.entries(params)) {
     url += `${encodeURIComponent(k)}=${encodeURIComponent(v)}&`;
   }
@@ -236,7 +235,7 @@ async function initializeGame() {
   
   // 1. Fetch Top Artists (up to 250)
   loadingText.textContent = 'getting top artists...';
-  const urlArtists = getApiUrl({ method: 'user.gettopartists', user: username, limit: 250, api_key: API_KEY, format: 'json' });
+  const urlArtists = getApiUrl({ method: 'user.gettopartists', user: username, limit: 250, format: 'json' });
   const resArtists = await fetch(urlArtists);
   const dataArtists = await resArtists.json();
   if (!dataArtists.topartists || !dataArtists.topartists.artist) throw new Error('no artists found');
@@ -252,7 +251,7 @@ async function initializeGame() {
   loadingText.textContent = 'getting top tracks...';
   loadingProgress.value = 30;
   for (let page = 1; page <= 2; page++) {
-    const urlTracks = getApiUrl({ method: 'user.gettoptracks', user: username, limit: 1000, page: page, api_key: API_KEY, format: 'json' });
+    const urlTracks = getApiUrl({ method: 'user.gettoptracks', user: username, limit: 1000, page: page, format: 'json' });
     const resTracks = await fetch(urlTracks);
     const dataTracks = await resTracks.json();
     if (dataTracks.toptracks && dataTracks.toptracks.track) {
@@ -264,7 +263,7 @@ async function initializeGame() {
   loadingText.textContent = 'getting top albums...';
   loadingProgress.value = 60;
   for (let page = 1; page <= 2; page++) {
-    const urlAlbums = getApiUrl({ method: 'user.gettopalbums', user: username, limit: 1000, page: page, api_key: API_KEY, format: 'json' });
+    const urlAlbums = getApiUrl({ method: 'user.gettopalbums', user: username, limit: 1000, page: page, format: 'json' });
     const resAlbums = await fetch(urlAlbums);
     const dataAlbums = await resAlbums.json();
     if (dataAlbums.topalbums && dataAlbums.topalbums.album) {
@@ -339,7 +338,7 @@ function buildBoard() {
         if (topArtists[i].hintStage === 0) {
           // Fetch top tags for hint
           try {
-            const urlTags = getApiUrl({ method: 'artist.gettoptags', artist: topArtists[i].name, autocorrect: 1, api_key: API_KEY, format: 'json' });
+            const urlTags = getApiUrl({ method: 'artist.gettoptags', artist: topArtists[i].name, autocorrect: 1, format: 'json' });
             const resTags = await fetch(urlTags);
             const dataTags = await resTags.json();
             if (dataTags.toptags && dataTags.toptags.tag) {

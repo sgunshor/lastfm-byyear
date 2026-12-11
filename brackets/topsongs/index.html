@@ -142,7 +142,6 @@
     </div>
 
     <script>
-        const LASTFM_API_KEY = 'f6a247234060014c604f9e1f8b85ff83';
         
         // 64-team seed ordering logic (1 plays 64, 2 plays 63, etc.)
         const bracketSeedingOrder = [
@@ -198,7 +197,7 @@
         }
 
         async function fetchUserTopTracks(username, period, limit) {
-            const url = `https://ws.audioscrobbler.com/2.0/?method=user.gettoptracks&user=${encodeURIComponent(username.trim())}&period=${period}&limit=${limit}&api_key=${LASTFM_API_KEY}&format=json`;
+            const url = `https://last-fm-lokiimp.workers.dev/?method=user.gettoptracks&user=${encodeURIComponent(username.trim())}&period=${period}&limit=${limit}&format=json`;
             const res = await fetch(url);
             const data = await res.json();
             if (data.error) throw new Error(data.message);
@@ -402,7 +401,7 @@
                     // Fetch for Team A
                     let countA = 0;
                     try {
-                        const urlA = `https://ws.audioscrobbler.com/2.0/?method=track.getInfo&api_key=${LASTFM_API_KEY}&artist=${encodeURIComponent(teamA.artist)}&track=${encodeURIComponent(teamA.title)}&username=${encodeURIComponent(user)}&format=json`;
+                        const urlA = `https://last-fm-lokiimp.workers.dev/?method=track.getInfo&artist=${encodeURIComponent(teamA.artist)}&track=${encodeURIComponent(teamA.title)}&username=${encodeURIComponent(user)}&format=json`;
                         const resA = await fetch(urlA);
                         const dataA = await resA.json();
                         if (dataA.track && dataA.track.userplaycount) countA = dataA.track.userplaycount;
@@ -411,7 +410,7 @@
                     // Fetch for Team B
                     let countB = 0;
                     try {
-                        const urlB = `https://ws.audioscrobbler.com/2.0/?method=track.getInfo&api_key=${LASTFM_API_KEY}&artist=${encodeURIComponent(teamB.artist)}&track=${encodeURIComponent(teamB.title)}&username=${encodeURIComponent(user)}&format=json`;
+                        const urlB = `https://last-fm-lokiimp.workers.dev/?method=track.getInfo&artist=${encodeURIComponent(teamB.artist)}&track=${encodeURIComponent(teamB.title)}&username=${encodeURIComponent(user)}&format=json`;
                         const resB = await fetch(urlB);
                         const dataB = await resB.json();
                         if (dataB.track && dataB.track.userplaycount) countB = dataB.track.userplaycount;

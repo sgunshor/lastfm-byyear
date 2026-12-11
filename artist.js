@@ -1,19 +1,18 @@
-const API_KEY = 'f6a247234060014c604f9e1f8b85ff83';
 
 function get_api_url(params) {
-  let url = 'http://ws.audioscrobbler.com/2.0/?';
+  let url = 'https://last-fm-lokiimp.workers.dev/?';
   for (const [k, v] of Object.entries(params)) url += `${encodeURIComponent(k)}=${encodeURIComponent(v)}&`;
   return url.slice(0, -1);
 }
 
 async function get_friends(username, limit = 200) {
-  const url = get_api_url({ method: 'user.getfriends', user: username, api_key: API_KEY, format: 'json', limit });
+  const url = get_api_url({ method: 'user.getfriends', user: username, format: 'json', limit });
   const r = await fetch(url);
   return r.json();
 }
 
 async function artistGetInfo(artist, username) {
-  const url = get_api_url({ method: 'artist.getinfo', artist, username, api_key: API_KEY, format: 'json', autocorrect: 1 });
+  const url = get_api_url({ method: 'artist.getinfo', artist, username, format: 'json', autocorrect: 1 });
   const r = await fetch(url);
   return r.json();
 }

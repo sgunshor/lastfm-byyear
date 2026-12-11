@@ -1,7 +1,6 @@
-api_key = 'f6a247234060014c604f9e1f8b85ff83';
 
 function get_api_url(params) {
-    let url = 'http://ws.audioscrobbler.com/2.0/?';
+    let url = 'https://last-fm-lokiimp.workers.dev/?';
     for (const [key, value] of Object.entries(params)) {
         url += `${key}=${value}&`;
     }
@@ -12,8 +11,7 @@ function get_api_url(params) {
 function get_top(username, limit, method) {
     const url = get_api_url({
         method: method,
-        user: username, 
-        api_key: api_key,
+        user: username,
         format: 'json',
         limit: limit
     });
@@ -21,12 +19,12 @@ function get_top(username, limit, method) {
 }
 
 function get_friends(username, limit = 100) {
-    const url = get_api_url({ method: 'user.getfriends', user: username, api_key: api_key, format: 'json', limit });
+    const url = get_api_url({ method: 'user.getfriends', user: username, format: 'json', limit });
     return fetch(url).then(res => res.json());
 }
 
 function get_top_artists(username, limit = 50) {
-    const url = get_api_url({ method: 'user.gettopartists', user: username, api_key: api_key, format: 'json', limit });
+    const url = get_api_url({ method: 'user.gettopartists', user: username, format: 'json', limit });
     return fetch(url).then(res => res.json());
 }
 
@@ -35,7 +33,6 @@ function get_info(artist, album) {
         method: 'album.getinfo',
         artist: artist.replaceAll(' ', '+'),
         album: album.replaceAll(' ', '+'),
-        api_key: api_key,
         format: 'json'
     });
     console.log(url);
