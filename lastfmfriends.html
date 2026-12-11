@@ -32,14 +32,16 @@
         progress{background:#222}
         #progress-text{color:var(--muted)}
         a{color:var(--accent)}
+        .home-link{position:absolute;top:20px;left:20px;font-size:14px;color:#8ab4f8;text-decoration:none;text-transform:lowercase}
+        .home-link:hover{text-decoration:underline}
         header{display:flex;justify-content:space-between;align-items:center}
     </style>
 </head>
 <body>
+    <a href="/" class="home-link">← home</a>
     <div class="container">
       <header>
         <h1>top artist uniqueness</h1>
-        <a href="../" style="color:#8ab4f8;text-decoration:none;text-transform:lowercase">home</a>
       </header>
 
       <p>Enter your Last.fm username to see how many of your friends share your top artists!</p>

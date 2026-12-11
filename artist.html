@@ -35,16 +35,18 @@
     #results{margin-top:20px}
     .friend-list{margin-top:8px}
     a{color:var(--accent);text-transform:lowercase}
+    .home-link{position:absolute;top:20px;left:20px;font-size:14px;color:var(--accent);text-decoration:none;text-transform:lowercase}
+    .home-link:hover{text-decoration:underline}
     small{color:var(--muted)}
   </style>
 </head>
 <body>
+  <a href="/" class="home-link">← home</a>
   <div class="container">
     <header>
       <h1>artist lookup</h1>
       <div class="right">
         <input id="username-top" value="lokiimp" />
-        <a href="../" style="color:var(--accent);text-decoration:none;text-transform:lowercase">home</a>
       </div>
     </header>
 

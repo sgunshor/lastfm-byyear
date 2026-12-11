@@ -1,0 +1,1123 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-VWQF2LTCY7"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+
+    gtag('config', 'G-VWQF2LTCY7');
+  </script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/favicon_io/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon_io/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon_io/favicon-16x16.png">
+  <link rel="manifest" href="/favicon_io/site.webmanifest">
+
+  <title>top words in your library</title>
+  <style>
+    :root {
+      --bg: #0b0d0f;
+      --fg: #ffffff;
+      --muted: #9aa0a6;
+      --accent: #8ab4f8;
+      --correct: #81c995;
+      --error: #f28b82;
+      --card: #202124;
+      --border: #3c4043;
+      --input-border: #5f6368;
+      --popover: #303134;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      min-height: 100%;
+      margin: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, 'Helvetica Neue', Arial;
+      padding: 48px 24px 64px;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .home-link {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      font-size: 14px;
+      color: var(--accent);
+      text-decoration: none;
+      text-transform: lowercase;
+    }
+
+    .home-link:hover {
+      text-decoration: underline;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    /* Header / Controls */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 24px;
+      flex-wrap: wrap;
+      padding-bottom: 20px;
+      border-bottom: 1px solid #222;
+    }
+
+    .title-col {
+      flex: 1 1 220px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -1px;
+      text-transform: lowercase;
+      line-height: 1.1;
+    }
+
+    .subtitle {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+      text-transform: lowercase;
+    }
+
+    .options-col {
+      flex: 2 1 360px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .option-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--card);
+      border: 1px solid var(--input-border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .segmented input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .segmented label {
+      padding: 6px 12px;
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 13px;
+      text-transform: lowercase;
+      user-select: none;
+      transition: background 0.15s, color 0.15s;
+      text-align: center;
+    }
+
+    .segmented input[type="radio"]:checked+label {
+      background: var(--accent);
+      color: #000;
+      font-weight: 600;
+    }
+
+    .mode-help {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      color: var(--fg);
+      text-transform: lowercase;
+      user-select: none;
+    }
+
+    .select-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted);
+      text-transform: lowercase;
+    }
+
+    input[type="text"],
+    select {
+      background: var(--card);
+      border: 1px solid var(--input-border);
+      color: var(--fg);
+      padding: 6px 10px;
+      font-size: 14px;
+      border-radius: 4px;
+      outline: none;
+    }
+
+    input[type="text"]:focus,
+    select:focus {
+      border-color: var(--accent);
+    }
+
+    input[type="range"] {
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    button {
+      background: var(--accent);
+      color: #000;
+      border: none;
+      padding: 7px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 4px;
+      cursor: pointer;
+      text-transform: lowercase;
+    }
+
+    button:hover:not(:disabled) {
+      filter: brightness(1.1);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    button.btn-ghost {
+      background: var(--card);
+      color: var(--fg);
+      border: 1px solid var(--input-border);
+      padding: 6px 10px;
+      font-weight: 500;
+    }
+
+    button.btn-ghost.active {
+      background: rgba(138, 180, 248, 0.15);
+      color: var(--accent);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    button.btn-icon {
+      background: var(--card);
+      color: var(--fg);
+      border: 1px solid var(--input-border);
+      padding: 5px 10px;
+      font-size: 15px;
+      line-height: 1.2;
+    }
+
+    .users-col {
+      flex: 1 1 240px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .user-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      width: 100%;
+      max-width: 280px;
+    }
+
+    .user-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .user-row input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .users-actions,
+    .export-triggers {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      width: 100%;
+      max-width: 280px;
+      justify-content: flex-end;
+    }
+
+    .export-triggers button {
+      font-size: 12px;
+      padding: 5px 10px;
+    }
+
+    /* Inline Export Panel */
+    .export-panel {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+    }
+
+    .export-panel.active {
+      display: block;
+    }
+
+    .export-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .export-mode-tabs {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .export-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 14px;
+      font-size: 13px;
+    }
+
+    .export-controls.hidden {
+      display: none;
+    }
+
+    .range-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      text-transform: lowercase;
+    }
+
+    .range-val {
+      color: var(--fg);
+      font-weight: 600;
+      min-width: 26px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .export-status {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 10px;
+      text-transform: lowercase;
+      min-height: 16px;
+    }
+
+    .export-preview-wrap {
+      background: #0b0d0f;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    #export-canvas {
+      display: block;
+      max-width: 100%;
+      max-height: 70vh;
+      width: auto;
+      height: auto;
+      border-radius: 4px;
+    }
+
+    .export-footer {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    /* Progress & Status */
+    #progress-area {
+      margin-top: 18px;
+      display: none;
+    }
+
+    #progress-area.active {
+      display: block;
+    }
+
+    #progress {
+      width: 100%;
+      height: 12px;
+      accent-color: var(--accent);
+    }
+
+    #progress-text {
+      margin-top: 6px;
+      font-size: 13px;
+      color: var(--muted);
+      text-transform: lowercase;
+    }
+
+    #error-box {
+      margin-top: 14px;
+      color: var(--error);
+      font-size: 14px;
+      display: none;
+    }
+
+    /* Results Area */
+    #results-area {
+      margin-top: 22px;
+      display: none;
+    }
+
+    #results-area.active {
+      display: block;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .summary-text {
+      color: var(--muted);
+      font-size: 14px;
+      text-transform: lowercase;
+    }
+
+    /* Compare Tabs */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .tab-btn.active {
+      background: rgba(138, 180, 248, 0.15);
+      color: var(--accent);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Top by length strip */
+    .length-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .length-chip {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--fg);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 400;
+      text-transform: lowercase;
+      cursor: pointer;
+    }
+
+    .length-chip:hover {
+      border-color: var(--accent);
+    }
+
+    .length-chip strong {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .length-chip span {
+      color: var(--muted);
+    }
+
+    /* Pager */
+    .pager {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin: 18px 0;
+      font-size: 13px;
+      color: var(--muted);
+      text-transform: lowercase;
+    }
+
+    /* Word Rows */
+    .word-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .word-row {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 14px 18px;
+      display: grid;
+      grid-template-columns: minmax(170px, 1.1fr) minmax(240px, 1.7fr) minmax(220px, 1.6fr);
+      gap: 18px;
+      align-items: start;
+      position: relative;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .word-row.signature-row {
+      border-color: var(--correct);
+      background: rgba(129, 201, 149, 0.06);
+    }
+
+    .word-row.flash {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(138, 180, 248, 0.35);
+    }
+
+    .signature-badge {
+      display: inline-block;
+      font-size: 11px;
+      color: var(--correct);
+      border: 1px solid var(--correct);
+      border-radius: 999px;
+      padding: 1px 8px;
+      margin-bottom: 4px;
+      text-transform: lowercase;
+    }
+
+    .col-word {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .word-head {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .word-rank {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .word-text {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--fg);
+      word-break: break-word;
+    }
+
+    .word-counts {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .word-counts .metric-active {
+      color: var(--fg);
+      font-weight: 600;
+    }
+
+    .user-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 4px;
+    }
+
+    .user-chip {
+      font-size: 11px;
+      background: #17191c;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 2px 6px;
+      color: var(--muted);
+    }
+
+    .col-songs {
+      position: relative;
+      font-size: 13px;
+      min-width: 0;
+    }
+
+    .song-preview-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .song-preview-list li {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--muted);
+    }
+
+    .song-preview-list a {
+      color: var(--fg);
+    }
+
+    .song-preview-list a:hover {
+      color: var(--accent);
+    }
+
+    .song-plays {
+      color: var(--muted);
+      font-size: 11px;
+      margin-left: 4px;
+    }
+
+    .user-prefix {
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 600;
+      margin-right: 4px;
+    }
+
+    mark {
+      background: rgba(138, 180, 248, 0.28);
+      color: inherit;
+      padding: 0 2px;
+      border-radius: 2px;
+    }
+
+    .more-wrap {
+      position: relative;
+      display: inline-block;
+      margin-top: 6px;
+    }
+
+    .more-trigger {
+      background: transparent;
+      color: var(--accent);
+      border: none;
+      padding: 0;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .more-trigger:hover {
+      text-decoration: underline;
+      filter: none;
+    }
+
+    .songs-popover {
+      display: none;
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      width: 340px;
+      max-width: 85vw;
+      max-height: 320px;
+      overflow-y: auto;
+      background: var(--popover);
+      border: 1px solid var(--input-border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      z-index: 200;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.6);
+    }
+
+    .more-wrap.open .songs-popover {
+      display: block;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .more-wrap:hover .songs-popover {
+        display: block;
+      }
+    }
+
+    .popover-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--muted);
+      margin: 0 0 8px;
+    }
+
+    .popover-group {
+      margin-bottom: 10px;
+    }
+
+    .popover-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .popover-user {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      margin: 0 0 4px;
+    }
+
+    .popover-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .popover-list a {
+      color: var(--fg);
+    }
+
+    .col-def {
+      font-size: 13px;
+      line-height: 1.45;
+      color: #d2d6dc;
+      min-width: 0;
+    }
+
+    .def-body {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .def-pos {
+      font-style: italic;
+      color: var(--muted);
+      margin-right: 6px;
+    }
+
+    .def-muted {
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    .empty-state {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 24px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      text-transform: lowercase;
+    }
+
+    @media (max-width: 760px) {
+      body {
+        padding: 50px 14px 48px;
+      }
+
+      .home-link {
+        top: 16px;
+        left: 14px;
+      }
+
+      h1 {
+        font-size: 26px;
+      }
+
+      .top-bar {
+        flex-direction: column;
+        gap: 16px;
+        padding-bottom: 16px;
+      }
+
+      /* Reset flex-basis so vertical stacking doesn't reserve 220px/360px heights */
+      .title-col,
+      .options-col,
+      .users-col {
+        flex: none;
+        width: 100%;
+        align-items: stretch;
+      }
+
+      .option-row {
+        gap: 10px;
+      }
+
+      .mode-help {
+        flex-basis: 100%;
+      }
+
+      /* 16px prevents iOS Safari zoom on input focus */
+      input[type="text"],
+      select {
+        font-size: 16px;
+        padding: 8px 10px;
+      }
+
+      .segmented label {
+        padding: 8px 12px;
+      }
+
+      .user-list,
+      .users-actions,
+      .export-triggers {
+        max-width: none;
+        justify-content: flex-start;
+      }
+
+      #generate-btn {
+        flex: 1;
+        padding: 10px 14px;
+      }
+
+      .export-triggers button {
+        flex: 1;
+        padding: 9px 10px;
+        font-size: 13px;
+      }
+
+      /* Inline Export Panel on mobile */
+      .export-panel {
+        padding: 14px;
+      }
+
+      .export-controls {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+
+      .export-controls .select-label,
+      .export-controls .range-label {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .export-controls select {
+        flex: 1;
+        min-width: 0;
+        max-width: 100%;
+      }
+
+      .export-controls input[type="range"] {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .export-controls .segmented {
+        width: 100%;
+      }
+
+      .export-controls .segmented label {
+        flex: 1;
+      }
+
+      .export-preview-wrap {
+        padding: 6px;
+      }
+
+      #export-canvas {
+        max-height: 60vh;
+      }
+
+      .export-footer {
+        justify-content: stretch;
+      }
+
+      #export-save-btn {
+        width: 100%;
+        padding: 10px 14px;
+      }
+
+      /* Single-row horizontal scroll for length chips & compare tabs */
+      .length-strip,
+      .tabs {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 4px;
+        scrollbar-width: thin;
+      }
+
+      .length-chip,
+      .tab-btn {
+        flex-shrink: 0;
+        padding: 7px 12px;
+      }
+
+      /* Word rows */
+      .word-row {
+        grid-template-columns: 1fr;
+        gap: 10px;
+        padding: 14px;
+      }
+
+      .col-songs {
+        padding-top: 8px;
+        border-top: 1px solid #2d3034;
+      }
+
+      .col-def {
+        padding-top: 8px;
+        border-top: 1px solid #2d3034;
+      }
+
+      .more-wrap {
+        display: block;
+      }
+
+      .more-trigger {
+        padding: 4px 0;
+        font-size: 13px;
+      }
+
+      /* Expand inline instead of floating off-screen on mobile */
+      .songs-popover {
+        position: static;
+        width: 100%;
+        max-width: none;
+        max-height: 260px;
+        margin-top: 8px;
+        box-shadow: none;
+        background: #17191c;
+        border-color: var(--border);
+      }
+
+      .pager button {
+        padding: 8px 14px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <a href="/" class="home-link">← home</a>
+
+  <div class="container">
+    <header class="top-bar">
+      <div class="title-col">
+        <h1>top words in your library</h1>
+        <p class="subtitle">up to 10k songs from your last.fm library</p>
+      </div>
+
+      <div class="options-col">
+        <div class="option-row">
+          <div class="segmented" role="radiogroup" aria-label="match mode">
+            <input type="radio" name="match-mode" id="mode-exact" value="exact" checked>
+            <label for="mode-exact" title="love only counts a standalone &quot;love&quot;">exact words</label>
+            <input type="radio" name="match-mode" id="mode-hidden" value="hidden">
+            <label for="mode-hidden" title="love counts &quot;beLOVEd&quot;, but also &quot;gLOVE&quot;">hidden
+              words</label>
+          </div>
+          <span class="mode-help" id="mode-help">"love" only counts the word love</span>
+        </div>
+
+        <div class="option-row">
+          <label class="check-label">
+            <input type="checkbox" id="ignore-common" checked>
+            <span>ignore common words</span>
+          </label>
+
+          <label class="select-label">
+            <span>min letters</span>
+            <select id="min-len">
+              <option value="3" selected>3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+              <option value="6">6</option>
+            </select>
+          </label>
+
+          <div class="segmented" role="radiogroup" aria-label="count by">
+            <input type="radio" name="count-by" id="by-songs" value="songs" checked>
+            <label for="by-songs">songs</label>
+            <input type="radio" name="count-by" id="by-plays" value="plays">
+            <label for="by-plays">plays</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="users-col">
+        <div id="user-list" class="user-list"></div>
+        <div class="users-actions">
+          <button type="button" id="add-user-btn" class="btn-icon" title="compare with another user">+</button>
+          <button type="button" id="generate-btn">generate</button>
+        </div>
+        <div class="export-triggers">
+          <button type="button" id="open-card-btn" class="btn-ghost" disabled title="generate a list first">image
+            card</button>
+          <button type="button" id="open-cloud-btn" class="btn-ghost" disabled title="generate a list first">word
+            cloud</button>
+        </div>
+      </div>
+    </header>
+
+    <div id="progress-area">
+      <progress id="progress" value="0" max="100"></progress>
+      <div id="progress-text"></div>
+    </div>
+
+    <div id="error-box"></div>
+
+    <main id="results-area">
+      <div class="summary-row">
+        <div id="summary-text" class="summary-text"></div>
+      </div>
+      <div id="compare-tabs" class="tabs" style="display:none"></div>
+
+      <!-- Inline Image Card / Word Cloud Generator -->
+      <section id="export-panel" class="export-panel" aria-label="image generator">
+        <div class="export-header">
+          <div class="export-mode-tabs">
+            <button type="button" id="export-tab-card" class="btn-ghost active">image card</button>
+            <button type="button" id="export-tab-cloud" class="btn-ghost">word cloud</button>
+          </div>
+          <button type="button" id="export-close-btn" class="btn-ghost">close ×</button>
+        </div>
+
+        <div id="card-controls" class="export-controls">
+          <label class="select-label">
+            <span>layout</span>
+            <select id="card-layout">
+              <option value="10-5x2" selected>10 words · 5×2 (landscape)</option>
+              <option value="5-5x1">5 words · 5×1 (wide)</option>
+              <option value="6-2x3">6 words · 2×3 (vertical)</option>
+              <option value="4-2x2">4 words · 2×2 (vertical)</option>
+            </select>
+          </label>
+
+          <label class="select-label">
+            <span>theme</span>
+            <select id="card-theme">
+              <option value="dark" selected>site dark</option>
+              <option value="light">paper light</option>
+              <option value="red">crimson</option>
+              <option value="green">forest</option>
+              <option value="blue">midnight blue</option>
+              <option value="purple">violet</option>
+              <option value="grey">monochrome</option>
+            </select>
+          </label>
+
+          <label class="check-label">
+            <input type="checkbox" id="card-show-defs" checked>
+            <span>show definitions</span>
+          </label>
+        </div>
+
+        <div id="cloud-controls" class="export-controls hidden">
+          <label class="range-label">
+            <span>words</span>
+            <input type="range" id="cloud-count" min="25" max="150" step="5" value="75">
+            <span id="cloud-count-val" class="range-val">75</span>
+          </label>
+
+          <label class="select-label">
+            <span>palette</span>
+            <select id="cloud-palette">
+              <option value="blue" selected>blue</option>
+              <option value="red">red</option>
+              <option value="green">green</option>
+              <option value="purple">purple</option>
+              <option value="grey">grey</option>
+              <option value="rainbow">rainbow</option>
+            </select>
+          </label>
+
+          <div class="segmented" role="radiogroup" aria-label="cloud background">
+            <input type="radio" name="cloud-bg" id="cloud-bg-dark" value="dark" checked>
+            <label for="cloud-bg-dark">dark bg</label>
+            <input type="radio" name="cloud-bg" id="cloud-bg-light" value="light">
+            <label for="cloud-bg-light">light bg</label>
+          </div>
+
+          <button type="button" id="cloud-shuffle-btn" class="btn-ghost">shuffle</button>
+        </div>
+
+        <div id="export-status" class="export-status"></div>
+
+        <div class="export-preview-wrap">
+          <canvas id="export-canvas"></canvas>
+        </div>
+
+        <div class="export-footer">
+          <button type="button" id="export-save-btn">save png</button>
+        </div>
+      </section>
+
+      <div id="length-strip" class="length-strip"></div>
+      <div id="pager-top" class="pager"></div>
+      <div id="word-list" class="word-list"></div>
+      <div id="pager-bottom" class="pager"></div>
+    </main>
+  </div>
+
+  <script src="matcher.js"></script>
+  <script src="exporter.js"></script>
+  <script src="script.js"></script>
+</body>
+
+</html>
