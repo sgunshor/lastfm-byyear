@@ -7,7 +7,7 @@ export async function generateSeededBracket(usernamesArray, songsData) {
         let globalListeners = 0;
 
         for (const user of usernamesArray) {
-            const url = `https://last-fm-lokiimp.workers.dev/?method=track.getInfo&artist=${encodeURIComponent(song.artist)}&track=${encodeURIComponent(song.title)}&username=${user.trim()}&format=json`;
+            const url = `https://lastfm-proxy.last-fm-lokiimp.workers.dev/?method=track.getInfo&artist=${encodeURIComponent(song.artist)}&track=${encodeURIComponent(song.title)}&username=${user.trim()}&format=json`;
             const res = await fetch(url);
             const data = await res.json();
 

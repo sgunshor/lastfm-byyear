@@ -1,6 +1,6 @@
 
 function get_api_url(params) {
-  let url = 'https://last-fm-lokiimp.workers.dev/?';
+  let url = 'https://lastfm-proxy.last-fm-lokiimp.workers.dev/?';
   for (const [k, v] of Object.entries(params)) url += `${encodeURIComponent(k)}=${encodeURIComponent(v)}&`;
   return url.slice(0, -1);
 }

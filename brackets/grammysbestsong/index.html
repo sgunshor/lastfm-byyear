@@ -305,7 +305,7 @@
                     song.scrobbles = 0;
                     for (let user of users) {
                         try {
-                            const url = `https://last-fm-lokiimp.workers.dev/?method=track.getInfo&artist=${encodeURIComponent(song.artist)}&track=${encodeURIComponent(song.title)}&username=${user.trim()}&format=json`;
+                            const url = `https://lastfm-proxy.last-fm-lokiimp.workers.dev/?method=track.getInfo&artist=${encodeURIComponent(song.artist)}&track=${encodeURIComponent(song.title)}&username=${user.trim()}&format=json`;
                             const res = await fetch(url);
                             const data = await res.json();
                             if (data.track && data.track.userplaycount) {
@@ -384,7 +384,7 @@
                 await Promise.all(inputUsernames.map(async (userStr) => {
                     const user = userStr.trim();
                     try {
-                        const url = `https://last-fm-lokiimp.workers.dev/?method=track.getInfo&artist=${encodeURIComponent(track.artist)}&track=${encodeURIComponent(track.title)}&username=${encodeURIComponent(user)}&format=json`;
+                        const url = `https://lastfm-proxy.last-fm-lokiimp.workers.dev/?method=track.getInfo&artist=${encodeURIComponent(track.artist)}&track=${encodeURIComponent(track.title)}&username=${encodeURIComponent(user)}&format=json`;
                         const res = await fetch(url);
                         const data = await res.json();
                         let count = 0;
